@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        APP = 'nodejs'
+        APP = 'nodejs-app'
         TAG = "v1.${BUILD_NUMBER}"
         REGISTRY = '654654522276.dkr.ecr.us-east-1.amazonaws.com'
     }
