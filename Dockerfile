@@ -12,9 +12,9 @@ WORKDIR /app
 
 COPY --from=build /app/node_modules /app/node_modules
 
-COPY app.js /app/
-
 COPY package*.json /app/
+
+COPY app.js /app/
 
 EXPOSE 3000
 
