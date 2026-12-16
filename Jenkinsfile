@@ -25,4 +25,15 @@ pipeline {
             }
         }
     }
+    post {
+        always {
+            sh """
+                docker rmi -f ${REGISTRY}/${APP}:${TAG} || true
+                docker image prune -f
+                docker builder prune -f --filter "until=24h"
+            """
+            cleanWs()
+            }
+        }
+        
 }
