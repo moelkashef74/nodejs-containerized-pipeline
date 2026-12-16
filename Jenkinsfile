@@ -18,10 +18,11 @@ pipeline {
             }
             
         }
-        stage('deploy to eks')
+        stage('deploy to eks') {
             steps {
                 sh "aws eks update-kubeconfig --region us-east-1 --name my-eks-cluster"
                 sh "kubectl run nodejs --image ${REGISTRY}/${APP}:${TAG}"
             }
+        }
     }
 }
