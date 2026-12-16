@@ -1,47 +1,27 @@
 pipeline {
     agent any
-
     environment {
-        IMAGE_NAME = 'mosayed711/nodejs-app'
-        IMAGE_TAG  = 'v1'
+        APP = 'nodejs'
+        TAG = "v1.${BUILD_NUMBER}"
+        REGISTRY = '654654522276.dkr.ecr.us-east-1.amazonaws.com'
     }
-
     stages {
-
-        stage('Build Docker Image') {
+        stage('build the image') {
             steps {
-                sh " docker build -t ${IMAGE_NAME}:${IMAGE_TAG}-${env.BUILD_NUMBER} ."
+                sh "docker build -t ${REGISTRY}/${APP}:${TAG} ."
             }
         }
-
-        stage('Login to Docker Hub') {
+        stage('push to ecr') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'docker-hub-credentials',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )
-                ]) {
-                    sh '''
-                        echo "$DOCKER_PASSWORD" |  docker login \
-                            -u "$DOCKER_USERNAME" \
-                            --password-stdin
-                    '''
-                }
+                sh "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${REGISTRY}"
+                sh "docker push ${REGISTRY}/${APP}:${TAG} "
             }
+            
         }
-
-        stage('Push Docker Image') {
-            steps {
-                sh " docker push ${IMAGE_NAME}:${IMAGE_TAG}-${env.BUILD_NUMBER}"
-            }
-        }
-    }
-
-    post {
-        always {
-            sh ' docker logout'
+        stage('deploy to eks')
+        steps {
+            sh "aws eks update-kubeconfig --region us-east-1 --name my-eks-cluster"
+            sh 'kubectl run nodejs --image ${REGISTRY}/${APP}:${TAG}'
         }
     }
 }
