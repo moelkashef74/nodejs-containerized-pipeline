@@ -10,6 +10,14 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to Node.js app this image was built using Jenkins !' });
 });
 
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'UP',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.get('/api/hello', (req, res) => {
   const name = req.query.name || 'World';
   res.json({ greeting: `Hello, ${name}!` });
